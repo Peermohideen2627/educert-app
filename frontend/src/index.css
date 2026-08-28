@@ -1,0 +1,32 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Fraunces", serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", monospace;
+  --color-navy: #182848;
+  --color-navy-2: #22335e;
+  --color-gold: #b8912f;
+  --color-gold-light: #e8d9ab;
+  --color-paper: #faf6ec;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: #f2f3f6;
+  color: #1c1f26;
+}
+
+.certificate-shell {
+  background: var(--color-paper);
+  border: 10px solid var(--color-navy);
+  position: relative;
+  font-family: var(--font-serif);
+}
+.certificate-shell::before {
+  content: "";
+  position: absolute;
+  inset: 10px;
+  border: 1.5px solid var(--color-gold);
+  pointer-events: none;
+}
