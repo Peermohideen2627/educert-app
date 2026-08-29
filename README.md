@@ -47,6 +47,10 @@ JWT_SECRET=<generate a long random string>
 ADMIN_EMAIL=admin@yourschool.edu
 ADMIN_PASSWORD=<choose a strong password>
 CORS_ORIGIN=http://localhost:5173
+
+# Optional but recommended for deployment — see "Permanent free storage" below
+TURSO_DATABASE_URL=
+TURSO_AUTH_TOKEN=
 ```
 
 Then:
@@ -55,9 +59,23 @@ Then:
 npm start
 ```
 
-The API runs on `http://localhost:4000`. On first run it creates
-`backend/data/educert.db` (SQLite) and seeds the six built-in certificate
-templates automatically.
+The API runs on `http://localhost:4000`. On first run it creates the
+database and seeds the six built-in certificate templates automatically.
+
+**Database storage:** by default (both `TURSO_DATABASE_URL` and
+`TURSO_AUTH_TOKEN` left blank) it stores everything in a local file at
+`backend/data/educert.db` — fine for testing on your own laptop, but this
+resets whenever the *hosting* platform restarts your app unless that host
+gives you a persistent disk (which is often a paid add-on, e.g. on Render).
+
+**Permanent free storage (recommended for deployment):** use
+[Turso](https://turso.tech) — a free, SQLite-compatible cloud database. This
+app already speaks Turso's protocol out of the box:
+1. Sign up at turso.tech (GitHub sign-in works) and create a database.
+2. Copy its **Database URL** (`libsql://...`) and generate an **Auth Token**.
+3. Set them as `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` in your `.env`
+   (locally) or in your hosting platform's environment variables (in
+   production) — no code changes needed, no paid disk needed.
 
 **Chromium note:** `puppeteer-core` + `@sparticuz/chromium` is used for PDF
 rendering so the install doesn't require downloading a full browser via

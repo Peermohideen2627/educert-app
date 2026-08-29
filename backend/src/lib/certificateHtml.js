@@ -70,10 +70,11 @@ function buildDoc(template, rowData, mapping, settings, certNumber) {
 </body></html>`;
 }
 
-export function nextCertNumber(db, templateId, prefix) {
-  const tpl = db.prepare("SELECT * FROM templates WHERE id = ?").get(templateId);
+export async function nextCertNumber(dbHelpers, templateId, prefix) {
+  const { dbGet, dbRun } = dbHelpers;
+  const tpl = await dbGet("SELECT * FROM templates WHERE id = ?", [templateId]);
   const num = tpl.cert_counter;
-  db.prepare("UPDATE templates SET cert_counter = cert_counter + 1 WHERE id = ?").run(templateId);
+  await dbRun("UPDATE templates SET cert_counter = cert_counter + 1 WHERE id = ?", [templateId]);
   return `${prefix || "CERT"}/${tpl.cert_code}/${new Date().getFullYear()}/${String(num).padStart(5, "0")}`;
 }
 

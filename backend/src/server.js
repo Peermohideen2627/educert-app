@@ -1,7 +1,7 @@
 import "dotenv/config";
 import express from "express";
 import cors from "cors";
-import db from "./lib/db.js";
+import { initSchema } from "./lib/db.js";
 import { seedTemplates } from "./lib/seed.js";
 
 import authRoutes from "./routes/auth.js";
@@ -10,8 +10,6 @@ import templatesRoutes from "./routes/templates.js";
 import batchesRoutes from "./routes/batches.js";
 import studentsRoutes from "./routes/students.js";
 import certificatesRoutes from "./routes/certificates.js";
-
-seedTemplates();
 
 const app = express();
 app.use(cors({ origin: process.env.CORS_ORIGIN?.split(",") || "*" }));
@@ -33,8 +31,17 @@ app.use((err, req, res, next) => {
 });
 
 const port = process.env.PORT || 4000;
-app.listen(port, () => {
-  console.log(`EduCert backend listening on http://localhost:${port}`);
-});
 
-process.on("SIGINT", () => { db.close(); process.exit(0); });
+async function start() {
+  await initSchema();
+  await seedTemplates();
+  app.listen(port, () => {
+    console.log(`EduCert backend listening on http://localhost:${port}`);
+    console.log(`Database: ${process.env.TURSO_DATABASE_URL ? "Turso (cloud, persistent)" : "local SQLite file (dev only)"}`);
+  });
+}
+
+start().catch((err) => {
+  console.error("Failed to start server:", err);
+  process.exit(1);
+});

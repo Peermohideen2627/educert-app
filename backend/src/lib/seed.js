@@ -1,4 +1,4 @@
-import db from "./db.js";
+import { dbRun } from "./db.js";
 
 const BUILTIN_TEMPLATES = [
   {
@@ -55,15 +55,12 @@ This certificate is issued upon request for official purposes.`,
   },
 ];
 
-export function seedTemplates() {
-  const insert = db.prepare(`
-    INSERT OR IGNORE INTO templates (id, name, description, body, required_fields, is_builtin, cert_code)
-    VALUES (@id, @name, @description, @body, @required_fields, 1, @cert_code)
-  `);
-  const tx = db.transaction((rows) => {
-    for (const t of rows) {
-      insert.run({ ...t, required_fields: JSON.stringify(t.required_fields) });
-    }
-  });
-  tx(BUILTIN_TEMPLATES);
+export async function seedTemplates() {
+  for (const t of BUILTIN_TEMPLATES) {
+    await dbRun(
+      `INSERT OR IGNORE INTO templates (id, name, description, body, required_fields, is_builtin, cert_code)
+       VALUES (?, ?, ?, ?, ?, 1, ?)`,
+      [t.id, t.name, t.description, t.body, JSON.stringify(t.required_fields), t.cert_code]
+    );
+  }
 }
